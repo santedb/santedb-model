@@ -149,57 +149,7 @@ namespace SanteDB.Core.Model.Entities
                     return this.Value;
                 }
             }
-            set
-            {
-
-                // Match
-                var match = s_IetfValueRegex.Match(value);
-                if (match.Groups[1].Value != "tel:")
-                {
-                    this.Value = String.IsNullOrEmpty(match.Groups[4].Value) ? match.Groups[5].Value : match.Groups[4].Value;
-                    return;
-                }
-
-                // Telephone
-                string[] comps = match.Groups[5].Value.Split('-');
-                StringBuilder sb = new StringBuilder(),
-                    phone = new StringBuilder();
-                for (int i = 0; i < comps.Length; i++)
-                {
-                    if (i == 0 && comps[i].Contains("+"))
-                    {
-                        sb.Append(comps[i]);
-                    }
-                    else if (sb.Length == 0 && comps.Length == 3 ||
-                        comps.Length == 4 && i == 1) // area code?
-                    {
-                        sb.AppendFormat("({0})", comps[i]);
-                    }
-                    else if (i != comps.Length - 1)
-                    {
-                        sb.AppendFormat("{0}-", comps[i]);
-                        phone.AppendFormat("{0}", comps[i]);
-                    }
-                    else
-                    {
-                        sb.Append(comps[i]);
-                        phone.Append(comps[i]);
-                    }
-                }
-
-                // Extension?
-                string[] parms = match.Groups[7].Value.Split(';');
-                foreach (var parm in parms)
-                {
-                    string[] pData = parm.Split('=');
-                    if (pData[0] == "extension" || pData[0] == "ext" || pData[0] == "postd")
-                    {
-                        sb.AppendFormat("X{0}", pData[1]);
-                    }
-                }
-
-                this.Value = sb.ToString();
-            }
+            
         }
 
         /// <summary>
