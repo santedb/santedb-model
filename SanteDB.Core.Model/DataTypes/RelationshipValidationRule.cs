@@ -97,7 +97,7 @@ namespace SanteDB.Core.Model.DataTypes
         [XmlIgnore, JsonIgnore]
         public Type AppliesTo
         {
-            get => new Model.Serialization.ModelSerializationBinder().BindToType("SanteDB.Core.Model", this.AppliesToXml);
+            get => new Model.Serialization.ModelSerializationBinder().BindToType(null, this.AppliesToXml);
             set
             {
                 new Model.Serialization.ModelSerializationBinder().BindToName(value, out _, out var type);
