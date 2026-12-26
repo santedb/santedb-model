@@ -19,10 +19,12 @@
  * Date: 2023-6-21
  */
 using Newtonsoft.Json.Serialization;
+using SanteDB.Core.i18n;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Text.RegularExpressions;
 
 namespace SanteDB.Core.Model.Serialization
 {
@@ -33,6 +35,7 @@ namespace SanteDB.Core.Model.Serialization
     {
         private static readonly object s_lock = new object();
 
+        private static readonly Regex s_typeNameValidate = new Regex(@"^[A-Za-z_][\w_]+$", RegexOptions.ECMAScript | RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly Dictionary<string, Type> s_typeCache = new Dictionary<string, Type>();
         private readonly Type m_hintType;
 
@@ -72,13 +75,15 @@ namespace SanteDB.Core.Model.Serialization
         /// </summary>
         public Type BindToType(string assemblyName, string typeName)
         {
+
+            if(String.IsNullOrEmpty(typeName) || !s_typeNameValidate.IsMatch(typeName))
+            {
+                throw new ArgumentOutOfRangeException(nameof(typeName));
+            }
+
             // Assembly to search
             var asm = typeof(ModelSerializationBinder).Assembly;
-            if (!string.IsNullOrEmpty(assemblyName))
-            {
-                asm = Assembly.Load(new AssemblyName(assemblyName));
-            }
-            else if (this.m_hintType != null) // use hint type
+            if (this.m_hintType != null) // use hint type
             {
                 asm = this.m_hintType.Assembly;
                 if (this.m_hintType.GetSerializationName() == typeName)
@@ -116,7 +121,7 @@ namespace SanteDB.Core.Model.Serialization
                 type = asm.GetType(typeName);
             }
 
-            return isArray ? type?.MakeArrayType() : type ?? null;
+            return isArray ? type?.MakeArrayType() : type ?? throw new TypeLoadException(String.Format(ErrorMessages.TYPE_NOT_FOUND, typeName));
         }
 
         /// <summary>

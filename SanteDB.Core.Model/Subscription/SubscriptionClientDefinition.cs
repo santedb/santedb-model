@@ -80,7 +80,7 @@ namespace SanteDB.Core.Model.Subscription
         /// Gets the resource type
         /// </summary>
         [XmlIgnore, JsonIgnore]
-        public Type ResourceType => new ModelSerializationBinder().BindToType("SanteDB.Core.Model", this.Resource);
+        public Type ResourceType => new ModelSerializationBinder().BindToType(null, this.Resource);
 
 
     }
